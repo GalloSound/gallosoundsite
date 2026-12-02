@@ -127,6 +127,11 @@ $duvidas = campanha_lista($pagina['duvidas'] ?? null);
 $sobre = campanha_lista($pagina['sobre'] ?? null);
 $depoimentos = campanha_lista($pagina['depoimentos'] ?? null);
 $contato = campanha_lista($pagina['contato'] ?? null);
+$filmes = campanha_lista($pagina['filmes'] ?? null);
+$filmesSecao = campanha_lista($pagina['filmes_secao'] ?? null);
+$keywords = trim((string) ($pagina['keywords'] ?? ''));
+$conversaoVisita = ($pagina['conversao_visita'] ?? false) === true;
+$emailContato = trim((string) ($contato['email'] ?? ''));
 $mapa = (string) ($contato['mapa'] ?? '');
 $mapaOk = preg_match('#^https://www\.google\.com/maps/embed\?#', $mapa) === 1;
 
@@ -173,6 +178,9 @@ $schemaJson = json_encode(
     <meta name="viewport" content="width=device-width,minimum-scale=1,initial-scale=1" />
     <title><?= campanha_e($pagina['title'] ?? '') ?></title>
     <meta name="description" content="<?= campanha_e($pagina['description'] ?? '') ?>" />
+    <?php if ($keywords !== '') : ?>
+        <meta name="keywords" content="<?= campanha_e($keywords) ?>" />
+    <?php endif; ?>
     <meta name="author" content="Alex Gallo" />
     <meta name="robots" content="<?= campanha_e($robots) ?>" />
     <meta name="theme-color" content="#fffcf8" />
@@ -204,6 +212,12 @@ $schemaJson = json_encode(
         gtag('config', 'G-1ZGQL4TMP7');
         gtag('config', 'UA-27874578-1');
     </script>
+    <?php if ($conversaoVisita) : ?>
+    <!-- Event snippet for Visita Site conversion page -->
+    <script>
+        gtag('event', 'conversion', {'send_to': 'AW-1011588590/EtjTCJLxo8UZEO67ruID'});
+    </script>
+    <?php endif; ?>
     <!-- Google Tag Manager -->
     <script>(function (w, d, s, l, i) {
             w[l] = w[l] || []; w[l].push({
@@ -336,6 +350,36 @@ $schemaJson = json_encode(
             </div>
         </section>
 
+        <?php if ($filmes !== []) : ?>
+        <section id="filmes" class="secao">
+            <div class="wrap">
+                <p class="secao__kicker"><?= campanha_e($filmesSecao['kicker'] ?? '') ?></p>
+                <h2 class="secao__titulo"><?= campanha_e($filmesSecao['titulo'] ?? '') ?></h2>
+                <p class="secao__intro"><?= campanha_e($filmesSecao['intro'] ?? '') ?></p>
+                <div class="filmes">
+                    <?php foreach ($filmes as $filme) : ?>
+                        <?php
+                        $filme = campanha_lista($filme);
+                        $linhasFilme = campanha_lista($filme['linhas'] ?? null);
+                        ?>
+                        <article class="filme">
+                            <img src="<?= campanha_asset($filme['imagem'] ?? '') ?>" alt="<?= campanha_e($filme['alt'] ?? '') ?>" width="315" height="109" loading="lazy" decoding="async" />
+                            <h3><?= campanha_e($filme['titulo'] ?? '') ?></h3>
+                            <?php if ($linhasFilme !== []) : ?>
+                                <ul>
+                                    <?php foreach ($linhasFilme as $linhaFilme) : ?>
+                                        <li><?= campanha_e($linhaFilme) ?></li>
+                                    <?php endforeach; ?>
+                                </ul>
+                            <?php endif; ?>
+                        </article>
+                    <?php endforeach; ?>
+                </div>
+            </div>
+        </section>
+        <?php endif; ?>
+
+        <?php if (campanha_lista($diferenca['blocos'] ?? null) !== []) : ?>
         <section id="diferenca" class="secao secao--branco">
             <div class="wrap">
                 <p class="secao__kicker"><?= campanha_e($diferenca['kicker'] ?? '') ?></p>
@@ -356,7 +400,9 @@ $schemaJson = json_encode(
                 </div>
             </div>
         </section>
+        <?php endif; ?>
 
+        <?php if (campanha_lista($comparar['linhas'] ?? null) !== []) : ?>
         <section id="comparar" class="secao">
             <div class="wrap">
                 <p class="secao__kicker"><?= campanha_e($comparar['kicker'] ?? '') ?></p>
@@ -382,7 +428,9 @@ $schemaJson = json_encode(
                 </div>
             </div>
         </section>
+        <?php endif; ?>
 
+        <?php if (campanha_lista($recursos['itens'] ?? null) !== []) : ?>
         <section id="recursos" class="secao secao--branco">
             <div class="wrap">
                 <p class="secao__kicker"><?= campanha_e($recursos['kicker'] ?? '') ?></p>
@@ -399,7 +447,9 @@ $schemaJson = json_encode(
                 </div>
             </div>
         </section>
+        <?php endif; ?>
 
+        <?php if (campanha_lista($videos['testes'] ?? null) !== [] || campanha_video_id(campanha_lista($videos['bancada'] ?? null)['id'] ?? '') !== '') : ?>
         <section id="videos" class="secao">
             <div class="wrap">
                 <p class="secao__kicker"><?= campanha_e($videos['kicker'] ?? '') ?></p>
@@ -459,7 +509,9 @@ $schemaJson = json_encode(
                 </div>
             </div>
         </section>
+        <?php endif; ?>
 
+        <?php if (campanha_lista($trabalhos['itens'] ?? null) !== []) : ?>
         <section id="instalacoes" class="secao secao--branco">
             <div class="wrap">
                 <p class="secao__kicker"><?= campanha_e($trabalhos['kicker'] ?? '') ?></p>
@@ -486,12 +538,20 @@ $schemaJson = json_encode(
                     <?php endforeach; ?>
                 </div>
                 <div class="faixa-cta">
-                    <p>Quer ver como a central fica no seu veículo? A resposta está na visita.</p>
+                    <?php
+                    $faixaTrabalhos = trim((string) ($trabalhos['faixa'] ?? ''));
+                    if ($faixaTrabalhos === '') {
+                        $faixaTrabalhos = 'Quer ver como a central fica no seu veículo? A resposta está na visita.';
+                    }
+                    ?>
+                    <p><?= campanha_e($faixaTrabalhos) ?></p>
                     <?php campanha_whatsapp((string) ($trabalhos['cta'] ?? '')); ?>
                 </div>
             </div>
         </section>
+        <?php endif; ?>
 
+        <?php if (campanha_lista($duvidas['itens'] ?? null) !== []) : ?>
         <section id="duvidas" class="secao">
             <div class="wrap">
                 <p class="secao__kicker"><?= campanha_e($duvidas['kicker'] ?? '') ?></p>
@@ -507,7 +567,9 @@ $schemaJson = json_encode(
                 </div>
             </div>
         </section>
+        <?php endif; ?>
 
+        <?php if (trim((string) ($sobre['titulo'] ?? '')) !== '' || trim((string) ($sobre['texto'] ?? '')) !== '') : ?>
         <section id="sobre" class="secao secao--branco">
             <div class="wrap sobre__grid">
                 <div>
@@ -527,7 +589,9 @@ $schemaJson = json_encode(
                 </figure>
             </div>
         </section>
+        <?php endif; ?>
 
+        <?php if (campanha_lista($depoimentos['itens'] ?? null) !== []) : ?>
         <section id="depoimentos" class="secao">
             <div class="wrap">
                 <p class="secao__kicker"><?= campanha_e($depoimentos['kicker'] ?? '') ?></p>
@@ -543,6 +607,7 @@ $schemaJson = json_encode(
                 </div>
             </div>
         </section>
+        <?php endif; ?>
 
         <section id="contato" class="secao secao--branco">
             <div class="wrap">
@@ -578,6 +643,9 @@ $schemaJson = json_encode(
                                         <?php endif; ?>
                                     <?php endforeach; ?>
                                 </li>
+                                <?php if (filter_var($emailContato, FILTER_VALIDATE_EMAIL)) : ?>
+                                    <li><a href="mailto:<?= campanha_e($emailContato) ?>"><?= campanha_e($emailContato) ?></a></li>
+                                <?php endif; ?>
                                 <li>
                                     <?php foreach (campanha_lista($contato['horario'] ?? null) as $indiceHora => $hora) : ?>
                                         <?php if ($indiceHora > 0) : ?>

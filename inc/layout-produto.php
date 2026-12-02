@@ -36,6 +36,27 @@ if (!function_exists('produto_lista')) {
     }
 }
 
+if (!function_exists('produto_h2s')) {
+    function produto_h2s(array $slide): void
+    {
+        $linhas = produto_lista($slide['h2_linhas'] ?? null);
+        if ($linhas === []) {
+            $unica = trim((string) ($slide['h2'] ?? ''));
+            if ($unica !== '') {
+                $linhas = [$unica];
+            }
+        }
+
+        foreach ($linhas as $linha) {
+            $texto = trim((string) $linha);
+            if ($texto === '') {
+                continue;
+            }
+            echo '<h2>' . produto_e($texto) . '</h2>';
+        }
+    }
+}
+
 $slug = trim((string) ($pagina['slug'] ?? ''), '/');
 $paginaUrl = produto_e(BASE_URL . '/' . rawurlencode($slug) . '/');
 $indexar = (bool) ($pagina['indexar'] ?? true);
@@ -53,10 +74,17 @@ if ($slidesBanner === []) {
     $slidesBanner = [[
         'h1' => $pagina['h1'] ?? '',
         'h2' => $pagina['h2'] ?? '',
+        'h2_linhas' => $pagina['h2_linhas'] ?? [],
         'imagem' => $banner['imagem'] ?? '',
         'alt' => $banner['alt'] ?? '',
     ]];
 }
+$filmes = produto_lista($pagina['filmes'] ?? null);
+$leadBanner = trim((string) ($pagina['lead'] ?? ''));
+$emailContato = trim((string) ($pagina['email'] ?? ''));
+$keywords = trim((string) ($pagina['keywords'] ?? ''));
+$conversaoVisita = ($pagina['conversao_visita'] ?? false) === true;
+$classeBanner = 'banner' . ($filmes !== [] ? ' banner-filmes' : '');
 $recursos = produto_lista($pagina['recursos'] ?? null);
 $trabalhos = produto_lista($pagina['trabalhos'] ?? null);
 $depoimentos = produto_lista($pagina['depoimentos'] ?? null);
@@ -81,6 +109,12 @@ $ultimoDepoimento = count($depoimentos) - 1;
         gtag('config', 'G-1ZGQL4TMP7');
         gtag('config', 'UA-27874578-1');
     </script>
+    <?php if ($conversaoVisita) : ?>
+    <!-- Event snippet for Visita Site conversion page -->
+    <script>
+        gtag('event', 'conversion', {'send_to': 'AW-1011588590/EtjTCJLxo8UZEO67ruID'});
+    </script>
+    <?php endif; ?>
     <!-- Google Tag Manager -->
     <script>(function (w, d, s, l, i) {
             w[l] = w[l] || []; w[l].push({
@@ -142,6 +176,9 @@ $ultimoDepoimento = count($depoimentos) - 1;
     <meta http-equiv="content-language" content="pt-br" />
     <meta name="author" content="Alex Gallo" />
     <meta content="<?= produto_e($pagina['description'] ?? '') ?>" name="description" />
+    <?php if ($keywords !== '') : ?>
+    <meta name="keywords" content="<?= produto_e($keywords) ?>" />
+    <?php endif; ?>
     <meta name="robots" content="<?= produto_e($robots) ?>" />
     <link rel="canonical" href="<?= $canonicalUrl ?>" />
     <meta name="googlebot" content="Follow" />
@@ -170,11 +207,135 @@ $ultimoDepoimento = count($depoimentos) - 1;
                 text-wrap: balance;
             }
         }
+
+        body.pagina-filmes #btnWhatsApp img.sticky {
+            right: 8px;
+            left: auto;
+            bottom: 8px;
+            width: 52px;
+            height: auto;
+            margin-left: 0;
+        }
+
+        .banner.banner-filmes {
+            height: auto;
+            min-height: 0;
+            overflow: visible;
+        }
+
+        .banner.banner-filmes .sliders,
+        .banner.banner-filmes .slide {
+            width: 100%;
+            height: auto;
+        }
+
+        .banner.banner-filmes .slidearea {
+            height: auto;
+            margin-right: 0;
+            padding: 20px 16px 28px;
+            text-align: center;
+            justify-content: flex-start;
+        }
+
+        .banner.banner-filmes h2 {
+            margin: 4px 12px 0;
+            font-size: 16px;
+        }
+
+        .banner.banner-filmes .button {
+            margin-top: 14px;
+            margin-bottom: 0;
+        }
+
+        .filme-lead {
+            max-width: 720px;
+            margin: 8px auto;
+            padding: 0 16px;
+            font-size: 15px;
+            line-height: 1.4;
+            text-align: center;
+        }
+
+        .filmes-linha {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 12px;
+            width: min(1040px, 100%);
+            margin: 12px 0 4px;
+        }
+
+        .filme-card {
+            background: rgba(0, 0, 0, 0.35);
+            padding: 8px;
+            text-align: left;
+        }
+
+        .banner.banner-filmes .filme-card img {
+            width: 100%;
+            height: auto;
+            margin-bottom: 6px;
+            box-shadow: none;
+        }
+
+        .filme-card h3 {
+            font-size: 14px;
+            line-height: 1.2;
+            margin-bottom: 4px;
+        }
+
+        .filme-card p {
+            font-size: 12px;
+            line-height: 1.3;
+        }
+
+        @media (max-width: 800px) {
+            .banner.banner-filmes .slidearea {
+                padding: 12px 10px 12px;
+            }
+
+            .banner.banner-filmes h1 {
+                font-size: 24px;
+                line-height: 1.05;
+            }
+
+            .banner.banner-filmes h2 {
+                margin-top: 2px;
+                font-size: 13px;
+            }
+
+            .filmes-linha {
+                grid-template-columns: 1fr 1fr;
+                gap: 6px;
+                margin-top: 8px;
+            }
+
+            .filme-lead {
+                font-size: 14px;
+            }
+
+            .filme-card {
+                padding: 6px;
+            }
+
+            .filme-card h3 {
+                font-size: 12px;
+                margin-bottom: 2px;
+            }
+
+            .filme-card p {
+                font-size: 10px;
+                line-height: 1.25;
+            }
+
+            .banner.banner-filmes .button {
+                margin-top: 8px;
+            }
+        }
     </style>
     <link rel="icon" href="<?= $base ?>/assets/images/favicon.ico" rel="shortcut icon" />
 </head>
 
-<body id="toBody">
+<body id="toBody"<?= $filmes !== [] ? ' class="pagina-filmes"' : '' ?>>
     <header>
         <div class="header">
             <div class="logo">
@@ -196,15 +357,35 @@ $ultimoDepoimento = count($depoimentos) - 1;
         </div>
     </header>
     <main>
-        <section id="banner" class="banner">
+        <section id="banner" class="<?= produto_e($classeBanner) ?>">
             <div class="sliders" style="margin-left:0;">
                 <div class="slide">
                     <?php if (count($slidesBanner) === 1) : ?>
                         <?php $slideBanner = produto_lista($slidesBanner[0]); ?>
                         <div class="slidearea">
                             <h1><?= produto_e($slideBanner['h1'] ?? '') ?></h1>
-                            <h2><?= produto_e($slideBanner['h2'] ?? '') ?></h2>
-                            <img src="<?= produto_asset($slideBanner['imagem'] ?? '') ?>" alt="<?= produto_e($slideBanner['alt'] ?? '') ?>" width="50%">
+                            <?php produto_h2s($slideBanner); ?>
+                            <?php if ($filmes !== []) : ?>
+                                <div id="servicos" class="filmes-linha">
+                                    <?php foreach ($filmes as $filme) : ?>
+                                        <?php
+                                        $filme = produto_lista($filme);
+                                        $linhasFilme = produto_lista($filme['linhas'] ?? null);
+                                        ?>
+                                        <article class="filme-card">
+                                            <img src="<?= produto_asset($filme['imagem'] ?? '') ?>" alt="<?= produto_e($filme['alt'] ?? '') ?>" width="315" height="109">
+                                            <h3><?= produto_e($filme['titulo'] ?? '') ?></h3>
+                                            <p>
+                                                <?php foreach ($linhasFilme as $indiceLinha => $linhaFilme) : ?>
+                                                    <?= produto_e($linhaFilme) ?><?php if ($indiceLinha < count($linhasFilme) - 1) : ?><br><?php endif; ?>
+                                                <?php endforeach; ?>
+                                            </p>
+                                        </article>
+                                    <?php endforeach; ?>
+                                </div>
+                            <?php else : ?>
+                                <img src="<?= produto_asset($slideBanner['imagem'] ?? '') ?>" alt="<?= produto_e($slideBanner['alt'] ?? '') ?>" width="50%">
+                            <?php endif; ?>
                             <a href="#" data-action="contato" class="button desk btnWhatsApp"><?= produto_e($textoOrcamento) ?></a>
                         </div>
                     <?php else : ?>
@@ -212,7 +393,7 @@ $ultimoDepoimento = count($depoimentos) - 1;
                             <?php $slideBanner = produto_lista($slideBanner); ?>
                             <div id="slidearea<?= (int) $indiceSlide ?>" class="slidearea<?= $indiceSlide === 0 ? ' slideAction' : '' ?>">
                                 <h1><?= produto_e($slideBanner['h1'] ?? '') ?></h1>
-                                <h2><?= produto_e($slideBanner['h2'] ?? '') ?></h2>
+                                <?php produto_h2s($slideBanner); ?>
                                 <img src="<?= produto_asset($slideBanner['imagem'] ?? '') ?>" alt="<?= produto_e($slideBanner['alt'] ?? '') ?>" width="50%">
                                 <a href="#" data-action="contato" class="button desk btnWhatsApp"><?= produto_e($textoOrcamento) ?></a>
                             </div>
@@ -228,6 +409,14 @@ $ultimoDepoimento = count($depoimentos) - 1;
                 </div>
             <?php endif; ?>
         </section>
+        <?php if ($filmes !== [] && $leadBanner !== '') : ?>
+        <section class="default light">
+            <div class="section-body">
+                <p class="filme-lead"><?= produto_e($leadBanner) ?></p>
+            </div>
+        </section>
+        <?php endif; ?>
+        <?php if ($filmes === [] && $recursos !== []) : ?>
         <section id="servicos" class="default light">
             <div class="section-title">Serviços</div>
             <div class="section-desc">O que podemos fazer por você</div>
@@ -256,6 +445,8 @@ $ultimoDepoimento = count($depoimentos) - 1;
                 </div>
             </div>
         </section>
+        <?php endif; ?>
+        <?php if ($trabalhos !== []) : ?>
         <section id="trabalhos" class="default trabalhos_desk">
             <div class="section-title">Trabalhos</div>
             <div class="section-desc">O que nós fazemos</div>
@@ -313,6 +504,7 @@ $ultimoDepoimento = count($depoimentos) - 1;
                 </div>
             </div>
         </section>
+        <?php endif; ?>
         <section id="sobre" class="default light">
             <div class="section-title">Sobre Nós</div>
             <div class="section-desc">Gallo Sound</div>
@@ -329,6 +521,7 @@ $ultimoDepoimento = count($depoimentos) - 1;
                 </div>
             </div>
         </section>
+        <?php if ($depoimentos !== []) : ?>
         <section id="depoimentos" class="default testimonials">
             <div class="section-title">Depoimentos</div>
             <div class="section-desc">avaliações publicas no google</div>
@@ -350,6 +543,7 @@ $ultimoDepoimento = count($depoimentos) - 1;
                 </div>
             </div>
         </section>
+        <?php endif; ?>
         <section id="servicos_clientes" class="default dark">
             <div class="section-title">Serviços e Clientes</div>
             <div class="section-desc">deste 1957 trabalhando com profissionalismo e qualidade</div>
@@ -389,6 +583,14 @@ $ultimoDepoimento = count($depoimentos) - 1;
                             </div>
                             (11) 3379-2892 - (11) 94757-4606
                         </div>
+                        <?php if (filter_var($emailContato, FILTER_VALIDATE_EMAIL)) : ?>
+                        <div class="section-map--info-item">
+                            <div class="section-map--info-item-img">
+                                <img src="<?= $base ?>/produtos/assets/images/mail.png" alt="email" />
+                            </div>
+                            <a href="mailto:<?= produto_e($emailContato) ?>"><?= produto_e($emailContato) ?></a>
+                        </div>
+                        <?php endif; ?>
                         <div class="section-map--info-item">
                             <div class="section-map--info-item-img">
                                 <img src="<?= $base ?>/assets/images/clock.png" alt="horario" />

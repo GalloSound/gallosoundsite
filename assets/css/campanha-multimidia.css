@@ -913,3 +913,51 @@ p {
         background: #fff;
     }
 }
+
+.filmes {
+    display: grid;
+    gap: 14px;
+    margin-top: 28px;
+}
+
+.filme {
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 16px;
+}
+
+.filme img {
+    width: 100%;
+    height: auto;
+    border-radius: 12px;
+}
+
+.filme h3 {
+    margin: 12px 0 8px;
+    font-size: 1.05rem;
+    line-height: 1.3;
+}
+
+.filme ul {
+    margin: 0;
+    padding-left: 1.1em;
+    color: var(--muted);
+    font-size: 0.92rem;
+}
+
+.filme li + li {
+    margin-top: 4px;
+}
+
+@media (min-width: 720px) {
+    .filmes {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+@media (min-width: 1040px) {
+    .filmes {
+        grid-template-columns: repeat(4, 1fr);
+    }
+}
