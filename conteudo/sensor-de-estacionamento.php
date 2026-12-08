@@ -2,8 +2,8 @@
 
 return [
     'slug' => 'sensor-de-estacionamento',
-    'indexar' => true,
-    'canonical_slug' => 'sensor-de-estacionamento',
+    'indexar' => false,
+    'canonical_slug' => 'produtos/sensor_estacionamento.html',
     'conversao_visita' => false,
     'title' => 'Sensor de estacionamento em Jundiaí',
     'description' => 'Sensor de estacionamento e sensor de ré, com instalação em Jundiaí. Agende a visita à loja pelo WhatsApp.',

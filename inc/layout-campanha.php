@@ -93,7 +93,15 @@ $canonicalSlug = trim((string) ($pagina['canonical_slug'] ?? $slug), '/');
 if ($canonicalSlug === '') {
     $canonicalSlug = $slug;
 }
-$canonicalUrl = campanha_e(BASE_URL . '/' . rawurlencode($canonicalSlug) . '/');
+$canonicalPartes = array_map(
+    static fn (string $parte): string => rawurlencode($parte),
+    explode('/', $canonicalSlug)
+);
+$canonicalPath = implode('/', $canonicalPartes);
+if (!str_ends_with($canonicalSlug, '.html')) {
+    $canonicalPath .= '/';
+}
+$canonicalUrl = campanha_e(BASE_URL . '/' . $canonicalPath);
 $robots = $indexar ? 'index, follow' : 'noindex, follow';
 $barraVisita = ($pagina['barra_visita'] ?? true) !== false;
 $botaoFlutuante = ($pagina['botao_flutuante'] ?? false) === true;

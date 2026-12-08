@@ -2,8 +2,8 @@
 
 return [
     'slug' => 'insulfilm',
-    'indexar' => true,
-    'canonical_slug' => 'insulfilm',
+    'indexar' => false,
+    'canonical_slug' => 'produtos/insulfilm.html',
     'conversao_visita' => true,
     'title' => 'Gallo Sound | InsulFilm Em Jundiaí e Região',
     'description' => 'Insulfilm e Insul-film automotivo em Jundiaí e região. Película automotiva, película veicular, película de controle solar, película nano cerâmica e película antivandalismo. Bloqueio de 99% dos raios UV, linha profissional, instalação por profissionais e 3 anos de garantia.',
